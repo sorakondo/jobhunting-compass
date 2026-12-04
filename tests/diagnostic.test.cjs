@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const pool = require('../tools/build-preview.cjs');
-const { categories, advice, registerUrl, selectQuestions, createSession, calculateResult, getRecommendedCategory, getAdvice } = require('../assets/quiz.js');
+const { categories, laterCategories, getGraduationYear, advice, registerUrl, selectQuestions, createSession, calculateResult, getRecommendedCategory, getAdvice } = require('../assets/quiz.js');
 const winter = new Date('2026-10-21T12:00:00+09:00');
 const summer = new Date('2026-04-01T12:00:00+09:00');
 
@@ -151,4 +151,50 @@ test('new sessions reset answers and draw new questions', () => {
   assert.notDeepEqual(first.questions, next.questions);
   assert.equal(first.answers[0], 3);
   assert.equal(registerUrl, 'https://me-mories.jp/');
+});
+
+test('graduation display advances each April 1 in Japan', () => {
+  assert.equal(getGraduationYear(new Date('2027-03-31T14:59:59Z')), 2028);
+  assert.equal(getGraduationYear(new Date('2027-03-31T15:00:00Z')), 2029);
+  assert.equal(getGraduationYear(new Date('2028-03-31T15:00:00Z')), 2030);
+});
+
+test('29+ uses its three question groups and reverses industry scoring', () => {
+  const laterPool = pool.readQuestions('questions-29.php');
+  const draw = selectQuestions(laterPool, seeded(29), laterCategories);
+  for (const category of laterCategories) {
+    assert.equal(laterPool.filter(question => question.category === category).length, 5);
+    assert.equal(draw.filter(question => question.category === category).length, 3);
+  }
+  const answers = draw.map(question => question.category === '業界理解' ? 0 : 3);
+  const perfect = calculateResult(draw, answers, laterCategories);
+  assert.equal(perfect.totalScore, 36);
+  assert.equal(perfect.perfect, true);
+  assert.match(getAdvice(perfect)[0].checklistTitle, /ガクチカ・自分史・業界理解/);
+
+  const fourthChoices = calculateResult(draw, Array(9).fill(3), laterCategories);
+  assert.equal(fourthChoices.scores.業界理解, 3);
+  assert.equal(getRecommendedCategory(fourthChoices), '業界理解');
+});
+
+test('29+ breaks minimum-score ties in history, experience, industry order', () => {
+  const cases = [
+    [[1, 1, 2], '自分史'],
+    [[2, 1, 1], '自分史'],
+    [[1, 2, 1], 'ガクチカ'],
+    [[1, 1, 1], '自分史'],
+  ];
+  const laterPool = pool.readQuestions('questions-29.php');
+  const draw = selectQuestions(laterPool, seeded(30), laterCategories);
+  for (const [levels, category] of cases) {
+    const answers = draw.map(question => {
+      const level = levels[laterCategories.indexOf(question.category)];
+      return question.category === '業界理解' ? 4 - level : level - 1;
+    });
+    const result = calculateResult(draw, answers, laterCategories);
+    for (const date of [summer, winter]) {
+      assert.equal(getRecommendedCategory(result, date), category);
+      assert.equal(getAdvice(result, date).length, 1);
+    }
+  }
 });

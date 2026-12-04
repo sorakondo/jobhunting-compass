@@ -1,5 +1,7 @@
 (() => {
   const categories = ['自己分析', '企業分析', '選考対策'];
+  const laterCategories = ['ガクチカ', '自分史', '業界理解'];
+  const laterPriority = ['自分史', 'ガクチカ', '業界理解'];
   const registerUrl = 'https://me-mories.jp/';
   const japanMonth = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', month: 'numeric' });
   const advice = {
@@ -49,6 +51,67 @@
     },
   };
 
+  const laterAdvice = {
+    ガクチカ: {
+      title: 'あなたが今やるべきことは...「これまで力を入れて取り組んだ経験を振り返り、整理してみること」です！',
+      checklistTitle: '自分が力を入れた経験を振り返ることはなぜ重要？',
+      items: [
+        '就活では、皆さんがどのような考えを持ち、どのように行動してきたのかを企業に伝えることが重要です。',
+        'そのためには、単に取り組んだことだけでなく、「なぜ取り組んだのか」「どのような課題に対して工夫したのか」「何を学んだのか」を整理する必要があります。',
+        'これまでの経験を深く振り返ることで、自分ならではの強みや考え方を企業に伝えられるようになります！',
+      ],
+      benefitTitle: 'TKFでは「メンターと1対1でのガクチカ作成」というサービスがあり、下記が可能となります！',
+      benefitItems: [
+        'メンターと共にこれまで力を入れて取り組んだ経験を振り返り、当時の考えや行動を言語化する',
+        '経験の深掘りを通じて、自分ならではの強みや工夫、学びを整理する',
+        '整理した内容をもとに、企業に自分の魅力が伝わるガクチカを作成する',
+      ],
+    },
+    自分史: {
+      title: 'あなたが今やるべきことは...「自分の人生を詳細まで振り返ってみること」です！',
+      checklistTitle: '自分の人生を詳細まで振り返ってみることはなぜ重要？',
+      items: [
+        '就活では皆さんと企業とマッチングが重要です',
+        '皆さんの「成し遂げたいこと」「強み弱み」「モチベーションの源泉」等を企業に正確に伝えることでそれが可能となります',
+        'そのためには人生を網羅的に振り返り，自分という人間を今よりも深く理解する必要があるのです',
+      ],
+      benefitTitle: 'TKFでは「メンターと1対1での自分史作成」というサービスがあり，下記が可能となります！',
+      benefitItems: [
+        'メンターと共に幼少期から現在までの出来事やその時々の考えを言語化する',
+        '言語化を元に成し遂げたいこと，自分の強みなど，就活を進める上で必要不可欠な要素を整理する',
+      ],
+    },
+    業界理解: {
+      title: 'あなたが今やるべきことは…「さまざまな業界について調べてみること」です！',
+      checklistTitle: 'さまざまな業界について調べることはなぜ重要？',
+      items: [
+        '就職活動では、自分に合った企業を見つけるために、まずは世の中にどのような業界があるのかを知ることが大切です。',
+        '特定の業界だけに目を向けるのではなく、幅広い業界について知ることで、これまで知らなかった選択肢や、自分の興味・価値観に合う業界を発見できる可能性があります！',
+      ],
+      benefitTitle: 'TKFでは、メンターとの面談を通じて業界理解を深めることができます！',
+      benefitItems: [
+        '自分の興味・関心や大切にしたい価値観と照らし合わせながら、業界選びの方向性を整理する',
+        '気になる業界について、さらに詳しく調べるためのきっかけを得る',
+      ],
+    },
+    perfect: {
+      title: 'あなたの就活準備は…「満点」です！🎉',
+      checklistTitle: 'ガクチカ・自分史・業界理解の3つをバランスよく進められています！',
+      description: 'これまでの取り組みを大切にしながら、今後は自分の経験や価値観への理解をさらに深めたり、幅広い業界に目を向けたりして、就活の選択肢を広げていきましょう！',
+      benefitTitle: 'TKFを使って、さらに就活を前に進めよう！',
+      benefitItems: [
+        '複数のメンターと面談して、自分では気づかなかった強みや新たな視点を発見しよう！',
+        '他の就活生や内定者との交流を通して、さまざまな業界の情報や考え方を吸収しよう！',
+      ],
+    },
+  };
+
+  const japanYear = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', year: 'numeric' });
+
+  function getGraduationYear(date = new Date()) {
+    return Math.max(2028, Number(japanYear.format(date)) + (Number(japanMonth.format(date)) >= 4 ? 2 : 1));
+  }
+
   function shuffle(items, random = Math.random) {
     const result = [...items];
     for (let i = result.length - 1; i > 0; i--) {
@@ -58,8 +121,8 @@
     return result;
   }
 
-  function selectQuestions(allQuestions, random = Math.random) {
-    const selected = categories.flatMap(category => {
+  function selectQuestions(allQuestions, random = Math.random, quizCategories = categories) {
+    const selected = quizCategories.flatMap(category => {
       const pool = allQuestions.filter(question => question.category === category);
       if (pool.length < 3 || pool.some(question => !question.question ||
         !Array.isArray(question.choices) || question.choices.length !== 4)) {
@@ -70,25 +133,28 @@
     return shuffle(selected, random);
   }
 
-  function createSession(allQuestions, random = Math.random) {
-    const questions = selectQuestions(allQuestions, random);
+  function createSession(allQuestions, random = Math.random, quizCategories = categories) {
+    const questions = selectQuestions(allQuestions, random, quizCategories);
     return { questions, current: 0, answers: Array(questions.length).fill(null) };
   }
 
-  function calculateResult(questions, answers) {
+  function calculateResult(questions, answers, quizCategories = categories) {
     if (questions.length !== 9 || answers.length !== 9 ||
       Array.from(answers).some(answer => !Number.isInteger(answer) || answer < 0 || answer > 3) ||
-      categories.some(category => questions.filter(question => question.category === category).length !== 3)) {
+      quizCategories.some(category => questions.filter(question => question.category === category).length !== 3)) {
       throw new Error('9問すべてへの回答が必要です。');
     }
-    const scores = Object.fromEntries(categories.map(category => [category, 0]));
-    answers.forEach((answer, index) => { scores[questions[index].category] += answer + 1; });
+    const scores = Object.fromEntries(quizCategories.map(category => [category, 0]));
+    answers.forEach((answer, index) => {
+      const { category } = questions[index];
+      scores[category] += category === '業界理解' ? 4 - answer : answer + 1;
+    });
     const totalScore = Object.values(scores).reduce((sum, score) => sum + score, 0);
     const lowestScore = Math.min(...Object.values(scores));
     return {
       scores, totalScore,
-      perfect: answers.every(answer => answer === 3),
-      lowestCategories: categories.filter(category => scores[category] === lowestScore),
+      perfect: totalScore === 36,
+      lowestCategories: quizCategories.filter(category => scores[category] === lowestScore),
     };
   }
 
@@ -96,6 +162,8 @@
     if (result.perfect) return null;
     const lowest = result.lowestCategories;
     if (lowest.length === 1) return lowest[0];
+    const laterCategory = laterPriority.find(category => lowest.includes(category));
+    if (laterCategory) return laterCategory;
     if (!lowest.includes('選考対策')) return '自己分析';
     if (!lowest.includes('自己分析')) return '選考対策';
     const month = Number(japanMonth.format(date));
@@ -103,30 +171,36 @@
   }
 
   function getAdvice(result, date = new Date()) {
-    return [result.perfect ? advice.perfect : advice[getRecommendedCategory(result, date)]];
+    const messages = Object.hasOwn(result.scores, '自分史') ? laterAdvice : advice;
+    return [result.perfect ? messages.perfect : messages[getRecommendedCategory(result, date)]];
   }
 
   let instanceCount = 0;
   function init(root) {
     const allQuestions = JSON.parse(root.dataset.questions || '[]');
-    // Validate the question pool before offering a diagnostic.
+    const laterQuestions = JSON.parse(root.dataset.laterQuestions || '[]');
     selectQuestions(allQuestions);
+    selectQuestions(laterQuestions, Math.random, laterCategories);
+    let quizCategories = categories;
     let session = null;
+    let advanceTimer = null;
     const instance = 'jhc-' + (++instanceCount);
     root.innerHTML = [
       '<section class="jhc-card jhc-start" aria-labelledby="' + instance + '-start">',
         '<p class="jhc-wordmark"><strong>TKF</strong> school</p>',
         '<div class="jhc-hero"><div><h2 id="' + instance + '-start" class="jhc-start-title" tabindex="-1">就活の<br>現在地診断</h2>',
         '<p class="jhc-meta">全9問 · 約3分</p></div><img class="jhc-notebook" alt="" width="220" height="220"></div>',
-        '<button class="jhc-start-button jhc-primary" type="button">診断を始める <span aria-hidden="true">→</span></button>',
-        '<ul class="jhc-topics"><li>自己分析</li><li>企業分析</li><li>選考対策</li></ul>',
+        '<div class="jhc-graduation" role="group" aria-labelledby="' + instance + '-graduation">',
+        '<p id="' + instance + '-graduation">卒業予定年を選んで診断を始める</p>',
+        '<button class="jhc-start-button jhc-primary" type="button" value="current"></button>',
+        '<button class="jhc-start-button jhc-primary" type="button" value="future"></button></div>',
       '</section>',
       '<section class="jhc-card jhc-question" aria-labelledby="' + instance + '-question" hidden>',
         '<div class="jhc-progress-row"><p class="jhc-progress"></p><p class="jhc-progress-count"></p></div>',
         '<div class="jhc-progress-bar" role="progressbar" aria-label="回答の進捗" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><span class="jhc-progress-fill"></span></div>',
         '<p class="jhc-category"></p><h2 id="' + instance + '-question" class="jhc-title" tabindex="-1"></h2>',
         '<div class="jhc-options" role="group" aria-labelledby="' + instance + '-question"></div>',
-        '<div class="jhc-actions"><button type="button" class="jhc-back jhc-secondary">戻る</button><button type="button" class="jhc-next jhc-primary" disabled>次へ</button></div>',
+        '<div class="jhc-actions"><button type="button" class="jhc-back jhc-secondary">戻る</button></div>',
       '</section>',
       '<section class="jhc-card jhc-result" aria-labelledby="' + instance + '-result" hidden>',
         '<h2 id="' + instance + '-result" class="jhc-result-title" tabindex="-1">診断結果</h2>',
@@ -146,6 +220,14 @@
     register.target = '_blank';
     register.rel = 'noopener noreferrer';
     const status = find('.jhc-status');
+    const currentButton = find('.jhc-start-button[value="current"]');
+    const futureButton = find('.jhc-start-button[value="future"]');
+
+    function updateGraduationOptions() {
+      const year = getGraduationYear();
+      currentButton.textContent = (year % 100) + '卒';
+      futureButton.textContent = ((year + 1) % 100) + '卒以降';
+    }
 
     function showScreen(name, focusHeading = true) {
       ['start', 'question', 'result'].forEach(screen => {
@@ -165,7 +247,6 @@
         button.setAttribute('aria-pressed', String(selected));
         button.classList.toggle('selected', selected);
       });
-      find('.jhc-next').disabled = answer === null;
       const completed = session.answers.filter(value => value !== null).length;
       find('.jhc-progress-count').textContent = completed + ' / 9 回答済み';
       find('.jhc-progress-bar').setAttribute('aria-valuenow', String(completed));
@@ -193,26 +274,35 @@
         label.textContent = choice;
         button.append(number, label);
         button.addEventListener('click', () => {
+          if (advanceTimer !== null) return;
           session.answers[session.current] = index;
           updateAnswer();
           status.textContent = (index + 1) + '番を選択しました。';
+          advanceTimer = setTimeout(() => {
+            advanceTimer = null;
+            if (session.current === session.questions.length - 1) {
+              renderResult();
+            } else {
+              session.current++;
+              renderQuestion();
+            }
+          }, 300);
         });
         options.append(button);
       });
       find('.jhc-back').disabled = session.current === 0;
-      find('.jhc-next').textContent = session.current === 8 ? '結果を見る' : '次へ';
       status.textContent = '';
       updateAnswer();
       showScreen('question');
     }
 
     function renderResult() {
-      const result = calculateResult(session.questions, session.answers);
+      const result = calculateResult(session.questions, session.answers, quizCategories);
       const resultDate = new Date();
       find('.jhc-score').textContent = '合計 ' + result.totalScore + ' / 36点';
       const list = find('.jhc-category-scores');
       list.replaceChildren();
-      categories.forEach(category => {
+      quizCategories.forEach(category => {
         const row = document.createElement('div');
         row.className = 'jhc-score-item';
         const header = document.createElement('div');
@@ -246,7 +336,7 @@
         const checklist = document.createElement('ul');
         checklist.className = 'jhc-guidance-checklist';
         checklist.setAttribute('role', 'list');
-        text.items.forEach(item => {
+        (text.items || []).forEach(item => {
           const entry = document.createElement('li');
           const check = document.createElement('span');
           check.className = 'jhc-guidance-check';
@@ -261,10 +351,31 @@
         benefit.className = 'jhc-guidance-benefit';
         const benefitTitle = document.createElement('h4');
         benefitTitle.textContent = text.benefitTitle;
-        const benefitDescription = document.createElement('p');
-        benefitDescription.textContent = text.benefitDescription;
-        benefit.append(benefitTitle, benefitDescription);
-        section.append(title, checklistTitle, checklist, benefit);
+        benefit.append(benefitTitle);
+        section.append(title, checklistTitle);
+        if (text.benefitItems) {
+          if (text.description) {
+            const description = document.createElement('p');
+            description.textContent = text.description;
+            section.append(description);
+          } else {
+            section.append(checklist);
+          }
+
+          const benefitList = document.createElement('ul');
+          text.benefitItems.forEach(item => {
+            const entry = document.createElement('li');
+            entry.textContent = item;
+            benefitList.append(entry);
+          });
+          benefit.append(benefitList);
+          section.append(benefit);
+        } else {
+          const benefitDescription = document.createElement('p');
+          benefitDescription.textContent = text.benefitDescription;
+          benefit.append(benefitDescription);
+          section.append(checklist, benefit);
+        }
         messages.append(section);
       });
       if (messages.children.length === 1) {
@@ -275,22 +386,20 @@
         (result.perfect ? '満点です。' : getRecommendedCategory(result, resultDate) + 'を案内します。');
     }
 
-    find('.jhc-start-button').addEventListener('click', () => {
-      session = createSession(allQuestions);
-      renderQuestion();
+    [currentButton, futureButton].forEach(button => {
+      button.addEventListener('click', () => {
+        const later = button.value === 'future';
+        quizCategories = later ? laterCategories : categories;
+        session = createSession(later ? laterQuestions : allQuestions, Math.random, quizCategories);
+        renderQuestion();
+      });
     });
     find('.jhc-back').addEventListener('click', () => {
       if (!session || session.current === 0) return;
+      clearTimeout(advanceTimer);
+      advanceTimer = null;
       session.current--;
       renderQuestion();
-    });
-    find('.jhc-next').addEventListener('click', () => {
-      if (!session || session.answers[session.current] === null) return;
-      if (session.current === 8) renderResult();
-      else {
-        session.current++;
-        renderQuestion();
-      }
     });
     find('.jhc-retry').addEventListener('click', () => {
       session = null;
@@ -303,15 +412,16 @@
       find('.jhc-progress-bar').setAttribute('aria-valuenow', '0');
       find('.jhc-progress-bar').setAttribute('aria-valuetext', '9問中0問回答済み');
       find('.jhc-progress-count').textContent = '';
-      find('.jhc-next').disabled = true;
+      updateGraduationOptions();
       showScreen('start');
       status.textContent = '回答をリセットしました。';
     });
+    updateGraduationOptions();
     showScreen('start', false);
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { categories, advice, registerUrl, shuffle, selectQuestions, createSession, calculateResult, getRecommendedCategory, getAdvice };
+    module.exports = { categories, laterCategories, getGraduationYear, advice, registerUrl, shuffle, selectQuestions, createSession, calculateResult, getRecommendedCategory, getAdvice };
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {

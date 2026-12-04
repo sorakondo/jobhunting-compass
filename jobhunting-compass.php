@@ -46,9 +46,12 @@ add_action('wp_enqueue_scripts', 'jhc_enqueue_assets');
 // ショートコードを登録
 function jhc_render_quiz() {
     $questions = require __DIR__ . '/includes/questions.php';
+    $later_questions = require __DIR__ . '/includes/questions-29.php';
 
     return '<div class="jhc-app" data-questions="' .
         esc_attr(wp_json_encode($questions)) .
+        '" data-later-questions="' .
+        esc_attr(wp_json_encode($later_questions)) .
         '" data-illustration="' .
         esc_url(plugin_dir_url(__FILE__) . 'assets/tkf-mascot.png') .
         '"></div>';
