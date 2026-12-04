@@ -29,7 +29,8 @@
 .jhc-app h2.jhc-start-title,
 .jhc-app h2.jhc-title,
 .jhc-app h2.jhc-result-title,
-.jhc-app .jhc-advice-card h3 {
+.jhc-app .jhc-advice-card h3,
+.jhc-app .jhc-advice-card h4 {
   margin: 0;
   padding: 0;
   border: 0;
@@ -39,7 +40,8 @@
   text-shadow: none;
 }
 .jhc-app h2[class]::before, .jhc-app h2[class]::after,
-.jhc-app .jhc-advice-card h3::before, .jhc-app .jhc-advice-card h3::after { display: none; content: none; }
+.jhc-app .jhc-advice-card h3::before, .jhc-app .jhc-advice-card h3::after,
+.jhc-app .jhc-advice-card h4::before, .jhc-app .jhc-advice-card h4::after { display: none; content: none; }
 .jhc-app button, .jhc-app a { -webkit-tap-highlight-color: transparent; }
 .jhc-app button { font: inherit; cursor: pointer; text-transform: none; letter-spacing: normal; margin: 0; }
 .jhc-app :focus-visible { outline: 3px solid var(--jhc-navy); outline-offset: 5px; }
@@ -117,7 +119,7 @@
 .jhc-app .jhc-guidance h3 { font-size: 18px; font-weight: 700; line-height: 1.6; text-wrap: pretty; }
 .jhc-app .jhc-guidance h4 { margin: 6px 0 4px; color: var(--jhc-navy); font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; letter-spacing: normal; }
 .jhc-app .jhc-guidance p { margin-top: 4px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
-.jhc-app .jhc-guidance > h4 { padding-top: 8px; border-top: 1px solid var(--jhc-border); }
+.jhc-app .jhc-guidance > h4 { padding-top: 8px; }
 .jhc-app .jhc-guidance-checklist { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .jhc-app .jhc-guidance-checklist li { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 0; font-size: 14px; line-height: 1.45; }
 .jhc-app .jhc-guidance-check { display: grid; place-items: center; flex: 0 0 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--jhc-tint); color: var(--jhc-navy); font-size: 14px; font-weight: 700; line-height: 1; }
